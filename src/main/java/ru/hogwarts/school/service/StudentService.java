@@ -39,10 +39,7 @@ public class StudentService {
     }
 
     public List<Student> findByAge(int age) {
-        return studentRepository.findAll()
-                .stream()
-                .filter(s -> s.getAge() == age)
-                .toList();
+        return studentRepository.findByAge(age);
     }
 
     public List<Student> getAllStudents() {
