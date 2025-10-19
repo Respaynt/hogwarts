@@ -17,7 +17,7 @@ public class Student {
     @JoinColumn(name = "faculty_id")
     private Faculty faculty;
 
-    public Student() {
+    public Student(String studentOne, int i) {
     }
 
     public Student(long id, String name, int age) {
@@ -25,6 +25,9 @@ public class Student {
         this.name = name;
         this.age = age;
     }
+    public Student() {
+    }
+
 
     @Override
     public boolean equals(Object o) {
