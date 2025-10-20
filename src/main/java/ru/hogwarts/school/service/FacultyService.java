@@ -24,18 +24,26 @@ public class FacultyService {
     }
 
     public Faculty editFaculty(Faculty faculty) {
-        if (facultyRepository.existsById(faculty.getId())) {
-            return facultyRepository.save(faculty);
+        if (faculty.getId() == null) {
+            return null;
         }
-        return null;
+
+        return facultyRepository.findById(faculty.getId())
+                .map(existingFaculty -> {
+                    existingFaculty.setName(faculty.getName());
+                    existingFaculty.setColor(faculty.getColor());
+                    return facultyRepository.save(existingFaculty);
+                })
+                .orElse(null);
     }
 
-    public boolean deleteFaculty(long id) {
+    public boolean deleteFaculty(Long id) {
         if (facultyRepository.existsById(id)) {
             facultyRepository.deleteById(id);
             return true;
+        } else {
+            return false;
         }
-        return false;
     }
 
     public List<Faculty> findByColor(String color) {

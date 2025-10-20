@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 @Entity
 @Table(name = "faculties")
@@ -13,7 +12,7 @@ public class Faculty {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private long id;
 
     private String name;
     private String color;
@@ -54,7 +53,7 @@ public class Faculty {
                 '}';
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
