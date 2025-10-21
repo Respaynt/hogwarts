@@ -1,11 +1,16 @@
 package ru.hogwarts.school.controllers;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.hogwarts.school.model.Faculty;
 import ru.hogwarts.school.model.Student;
+import ru.hogwarts.school.repositories.StudentRepository;
 import ru.hogwarts.school.service.StudentService;
+import org.springframework.data.domain.Pageable;
+
 
 import java.util.Collection;
 import java.util.List;
@@ -19,6 +24,9 @@ public class StudentController {
     public StudentController(StudentService studentService) {
         this.studentService = studentService;
     }
+
+    @Autowired
+    private StudentRepository studentRepository;
 
     @GetMapping("{id}")
     public ResponseEntity<Student> getStudentInfo(@PathVariable Long id) {
@@ -73,5 +81,21 @@ public class StudentController {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(student.getFaculty());
+    }
+
+    @GetMapping("/count")
+    public long getCount() {
+        return studentRepository.countAllStudents();
+    }
+
+    @GetMapping("/average-age")
+    public Double getAverageAge() {
+        return studentRepository.getAverageAge();
+    }
+
+    @GetMapping("/latest")
+    public List<Student> getLastFiveStudents() {
+        Pageable pageable = PageRequest.of(0, 5);
+        return studentRepository.findTop5LatestStudents(pageable);
     }
 }
