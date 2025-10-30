@@ -7,7 +7,6 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "faculties")
-
 public class Faculty {
 
     @Id
@@ -22,7 +21,6 @@ public class Faculty {
 
     public Faculty() {
     }
-
     public Faculty(long id, String name, String color) {
         this.id = id;
         this.name = name;

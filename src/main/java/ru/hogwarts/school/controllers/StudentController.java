@@ -20,15 +20,14 @@ import java.util.List;
 public class StudentController {
 
     private final StudentService studentService;
+    private final StudentRepository studentRepository;
 
-    public StudentController(StudentService studentService) {
+    public StudentController(StudentService studentService, StudentRepository studentRepository) {
         this.studentService = studentService;
+        this.studentRepository = studentRepository;
     }
 
-    @Autowired
-    private StudentRepository studentRepository;
-
-    @GetMapping("{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<Student> getStudentInfo(@PathVariable Long id) {
         Student student = studentService.findStudent(id);
         if (student == null) {
@@ -43,8 +42,9 @@ public class StudentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    @PutMapping
-    public ResponseEntity<Student> editStudent(@RequestBody Student student) {
+    @PutMapping("/{id}")
+    public ResponseEntity<Student> editStudent(@PathVariable Long id, @RequestBody Student student) {
+        student.setId(id); // Обеспечиваем соответствие
         Student updatedStudent = studentService.editStudent(student);
         if (updatedStudent == null) {
             return ResponseEntity.notFound().build();
@@ -52,11 +52,11 @@ public class StudentController {
         return ResponseEntity.ok(updatedStudent);
     }
 
-    @DeleteMapping("{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
         boolean deleted = studentService.deleteStudent(id);
         if (deleted) {
-            return ResponseEntity.ok().build();
+            return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
     }
@@ -68,12 +68,14 @@ public class StudentController {
         }
         return ResponseEntity.ok(studentService.getAllStudents());
     }
+
     @GetMapping("/by-age")
     public ResponseEntity<List<Student>> getStudentsByAgeRange(
             @RequestParam int min,
             @RequestParam int max) {
         return ResponseEntity.ok(studentService.findByAgeBetween(min, max));
     }
+
     @GetMapping("/{id}/faculty")
     public ResponseEntity<Faculty> getFacultyOfStudent(@PathVariable Long id) {
         Student student = studentService.findStudent(id);
@@ -84,18 +86,20 @@ public class StudentController {
     }
 
     @GetMapping("/count")
-    public long getCount() {
-        return studentRepository.countAllStudents();
+    public ResponseEntity<Long> getCount() {
+        return ResponseEntity.ok(studentRepository.count());
     }
 
     @GetMapping("/average-age")
-    public Double getAverageAge() {
-        return studentRepository.getAverageAge();
+    public ResponseEntity<Double> getAverageAge() {
+        Double avgAge = studentRepository.getAverageAge();
+        return ResponseEntity.ok(avgAge);
     }
 
     @GetMapping("/latest")
-    public List<Student> getLastFiveStudents() {
+    public ResponseEntity<List<Student>> getLastFiveStudents() {
         Pageable pageable = PageRequest.of(0, 5);
-        return studentRepository.findTop5LatestStudents(pageable);
+        List<Student> students = studentRepository.findTop5LatestStudents(pageable);
+        return ResponseEntity.ok(students);
     }
 }
