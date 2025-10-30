@@ -1,0 +1,20 @@
+
+CREATE TABLE Person(
+id SERIAL PRIMARY KEY,
+name VARCHAR(100) NOT NULL,
+age VARCHAR(50) NOT NULL,
+has_license BOOLEAN NOT NULL
+);
+
+CREATE TABLE Car(
+id SERIAL PRIMARY KEY,
+brand VARCHAR(50) NOT NULL,
+model VARCHAR(50) NOT NULL,
+price VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE PersonCar(
+person_id INTEGER REFERENCES Person(id),
+car_id INTEGER REFERENCES Car(id),
+PRIMARY KEY (person_id, car_id)
+);
