@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: liquibase/scripts/create-students.sql
+  - include:
+      file: liquibase/scripts/create-faculty.sql
+  - include:
+      file: liquibase/scripts/index-practice.sql
