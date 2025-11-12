@@ -1,5 +1,7 @@
 package ru.hogwarts.school.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.hogwarts.school.model.Student;
 import ru.hogwarts.school.repositories.StudentRepository;
@@ -9,6 +11,8 @@ import java.util.List;
 
 @Service
 public class StudentService {
+    Logger logger = LoggerFactory.getLogger(StudentService.class);
+
     private final StudentRepository studentRepository;
 
     public StudentService(StudentRepository studentRepository) {
@@ -16,37 +20,53 @@ public class StudentService {
     }
 
     public Student addStudent(Student student) {
+        logger.info("Вызван метод addStudent");
         return studentRepository.save(student);
     }
 
     public Student findStudent(long id) {
-        return studentRepository.findById(id).orElse(null);
+        logger.info("Вызван метод findStudent");
+        Student student = studentRepository.findById(id).orElse(null);
+        if (student == null) {
+            logger.warn("Студент {} не найден", id);
+        }
+        return student;
     }
 
     public Student editStudent(Student student) {
+        logger.info("Вызван метод editStudent");
         if (studentRepository.existsById(student.getId())) {
             return studentRepository.save(student);
+        } else {
+            logger.warn("Попытка редактировать несуществующего студента id = {}", student.getId());
+            return null;
         }
-        return null;
     }
 
-    public boolean deleteStudent(long id) {
-        if (studentRepository.existsById(id)) {
-            studentRepository.deleteById(id);
-            return true;
+        public boolean deleteStudent ( long id){
+        logger.info("Вызван метод deleteStudent");
+            if (studentRepository.existsById(id)) {
+                studentRepository.deleteById(id);
+                logger.debug("Студент с id = {}, удален", id);
+                return true;
+            }else {
+                logger.warn("Попытка удалить несуществующего студента с id = {}", id);
+                return false;
+            }
         }
-        return false;
-    }
 
-    public List<Student> findByAge(int age) {
-        return studentRepository.findByAge(age);
-    }
+        public List<Student> findByAge ( int age){
+        logger.info("Вызван метод findByAge");
+            return studentRepository.findByAge(age);
+        }
 
-    public List<Student> getAllStudents() {
-        return studentRepository.findAll();
-    }
+        public List<Student> getAllStudents () {
+        logger.info("Вызван метод getAllStudents");
+            return studentRepository.findAll();
+        }
 
-    public List<Student> findByAgeBetween(int min, int max) {
-        return studentRepository.findByAgeBetween(min, max);
+        public List<Student> findByAgeBetween ( int min, int max){
+        logger.info("Вызван метод findByAgeBetween");
+            return studentRepository.findByAgeBetween(min, max);
+        }
     }
-}
