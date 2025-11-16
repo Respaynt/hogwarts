@@ -1,6 +1,5 @@
 package ru.hogwarts.school.controllers;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -44,7 +43,7 @@ public class StudentController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Student> editStudent(@PathVariable Long id, @RequestBody Student student) {
-        student.setId(id); // Обеспечиваем соответствие
+        student.setId(id);
         Student updatedStudent = studentService.editStudent(student);
         if (updatedStudent == null) {
             return ResponseEntity.notFound().build();
@@ -93,6 +92,9 @@ public class StudentController {
     @GetMapping("/average-age")
     public ResponseEntity<Double> getAverageAge() {
         Double avgAge = studentRepository.getAverageAge();
+        if (avgAge == null) {
+            avgAge = 0.0;
+        }
         return ResponseEntity.ok(avgAge);
     }
 
@@ -101,5 +103,22 @@ public class StudentController {
         Pageable pageable = PageRequest.of(0, 5);
         List<Student> students = studentRepository.findTop5LatestStudents(pageable);
         return ResponseEntity.ok(students);
+    }
+
+    @GetMapping("/names-starting-with-a")
+    public ResponseEntity<List<String>> getNamesStartingWithA() {
+        return ResponseEntity.ok(studentService.getNamesStartingWithA());
+    }
+
+    @GetMapping("/longest-faculty-name")
+    public ResponseEntity<String> getLongestFacultyName() {
+        return ResponseEntity.ok(studentService.getLongestFacultyName());
+    }
+
+    @GetMapping("/sum")
+    public ResponseEntity<Long> getSum(){
+        long n =1_000_000L;
+        long sum = n * (n + 1) / 2;
+        return ResponseEntity.ok(sum);
     }
 }
