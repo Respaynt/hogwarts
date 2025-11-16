@@ -12,9 +12,7 @@ import org.springframework.data.domain.Pageable;
 
 
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/students")
@@ -108,27 +106,13 @@ public class StudentController {
     }
 
     @GetMapping("/names-starting-with-a")
-    public ResponseEntity<List<String>> getNameStartingWithA() {
-        List<Student> students = studentRepository.findAll();
-        List<String> names = students.stream()
-                .map(Student::getName)
-                .filter(name -> name != null && name.trim().toUpperCase().startsWith("А"))
-                .map(String::toUpperCase)
-                .sorted()
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(names);
+    public ResponseEntity<List<String>> getNamesStartingWithA() {
+        return ResponseEntity.ok(studentService.getNamesStartingWithA());
     }
 
     @GetMapping("/longest-faculty-name")
     public ResponseEntity<String> getLongestFacultyName() {
-        List<Student> students = studentRepository.findAll();
-        String longestName = students.stream()
-                .map(Student::getFaculty)
-                .filter(faculty -> faculty != null && faculty.getName() != null)
-                .max(Comparator.comparingInt(faculty -> faculty.getName().length()))
-                .map(Faculty::getName)
-                .orElse("Нет факультетов");
-        return ResponseEntity.ok(longestName);
+        return ResponseEntity.ok(studentService.getLongestFacultyName());
     }
 
     @GetMapping("/sum")
