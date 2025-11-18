@@ -9,6 +9,9 @@ import ru.hogwarts.school.repositories.StudentRepository;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 
@@ -92,4 +95,63 @@ public class StudentService {
                 .map(Faculty::getName)
                 .orElse("Нет факультетов");
     }
+
+    public void printStudentsParallel(List<Student> students) {
+        if (students == null || students.size() < 6) {
+            logger.warn("Недостаточно студентов для параллельной печати");
+            return;
+        }
+
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+
+        executor.submit(() -> {
+            System.out.println("Thread 1:");
+            printNameSafe(students.get(0).getName());
+            printNameSafe(students.get(1).getName());
+        });
+
+        executor.submit(() -> {
+            System.out.println("Thread 2:");
+            printNameSafe(students.get(2).getName());
+            printNameSafe(students.get(3).getName());
+        });
+
+        executor.submit(() -> {
+            System.out.println("Thread 3:");
+            printNameSafe(students.get(4).getName());
+            printNameSafe(students.get(5).getName());
+        });
+
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+            logger.error("Потоки прерваны", e);
+        }
+    }
+
+    public void printStudentsSynchronized(List<Student> students) {
+        if (students == null || students.size() < 6) {
+            logger.warn("Недостаточно студентов для синхронной печати");
+            return;
+        }
+        synchronized (this) {
+            for (int i = 0; i < 6; i++) {
+                System.out.println(students.get(i).getName());
+            }
+        }
+    }
+
+    private void printNameSafe(String name) {
+        if (name != null) {
+            System.out.println(name);
+        } else {
+            System.out.println("Имя отсутствует");
+        }
+    }
+
 }
