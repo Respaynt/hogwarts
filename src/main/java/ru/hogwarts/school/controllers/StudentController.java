@@ -116,9 +116,29 @@ public class StudentController {
     }
 
     @GetMapping("/sum")
-    public ResponseEntity<Long> getSum(){
-        long n =1_000_000L;
+    public ResponseEntity<Long> getSum() {
+        long n = 1_000_000L;
         long sum = n * (n + 1) / 2;
         return ResponseEntity.ok(sum);
+    }
+
+    @GetMapping("/print-parallel")
+    public ResponseEntity<String> printParallel() {
+        List<Student> students = studentService.getAllStudents();
+        if (students.size() < 6) {
+            return ResponseEntity.badRequest().body("Недостаточно студентов");
+        }
+        studentService.printStudentsParallel(students);
+        return ResponseEntity.ok("Параллельный вывод запущен");
+    }
+
+    @GetMapping("/print-synchronized")
+    public ResponseEntity<String> printSynchronized() {
+        List<Student> students = studentService.getAllStudents();
+        if (students.size() < 6) {
+            return ResponseEntity.badRequest().body("Недостаточно студентов");
+        }
+        studentService.printStudentsSynchronized(students);
+        return ResponseEntity.ok("Синхронный вывод завершен");
     }
 }
